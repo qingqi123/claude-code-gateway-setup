@@ -1,0 +1,29 @@
+# 环境操作记录
+
+- 2026-12-15 23:35 CST｜读取 `/Users/qiqi/my_code/run.md`，确认目标：读取 OBS 方案、连接 4455、按客户留言切换 T 恤/毛衣/衬衫视频，并把主播回复转成文字输入 OBS。
+- 2026-12-15 23:35 CST｜读取 `/Users/qiqi/my_git/short-drama-architecture/obs2zb.md`，确认使用 OBS WebSocket 控制虚拟摄像机链路。
+- 2026-12-15 23:36 CST｜检查 `/Users/qiqi/my_code` 和 `/Users/qiqi/my_git/short-drama-architecture`，确认 `ai-live-host` 目前仅有 `tools/extract_frame.swift` 和空的 `tests` 目录。
+- 2026-12-15 23:37 CST｜检查 OBS 状态：日志显示 WebSocket 服务已在 4455 端口启动，虚拟摄像机已输出 Program；`lsof` 显示 OBS 进程监听 `*:4455`。当前执行沙箱阻止访问本机端口，本机实时连接需在沙箱外启动服务。
+- 2026-12-15 23:37 CST｜检查 `/Users/qiqi/Library/Application Support/obs-studio` 配置与场景 JSON，确认当前场景为 `场景`，媒体源映射：`媒体` → `/Users/qiqi/Downloads/T恤.mp4`，`媒体 2` → `/Users/qiqi/Downloads/毛衣.mp4`，`媒体 3` → `/Users/qiqi/Downloads/衬衫.mp4`；三个来源当前同时可见。
+- 2026-12-15 23:38 CST｜收到用户提供的 OBS WebSocket 密码；密码不写入记录文件或代码。
+- 2026-12-15 23:39 CST｜检查本机 Python/Node/Swift 环境：Python 3.9.6、Node v26.14.0、Swift 6.4.2；未安装 `websocket-client`、`websockets`、`fastapi`、`uvicorn`、`requests`、`pytest`。后续采用 Python 标准库实现，避免额外依赖。
+- 2026-12-15 23:40 CST｜检查适用 `AGENTS.md`，未发现额外仓库约束。
+- 2026-12-15 23:40 CST｜检查 OBS 33 自带 `text-freetype2` 插件，确认可用于 OBS 内文字字幕源；后续将自动探测并创建回复文字源。
+- 2026-12-15 23:41 CST｜按用户要求开始维护本文件，后续每一操作将追加记录。
+- 2026-12-15 23:43 CST｜进一步检查 OBS 33 的 `text-freetype2` 插件设置字段，确定自动文字源需兼容 OBS 33 的字段差异；准备采用自动探测可用文字源类型的方式创建 `主播回复`。
+- 2026-12-15 23:44 CST｜用户询问进度；准备编写 `obs_ws.py`、`host_brain.py`、`obs_controller.py`、`live_host.py`、测试和 README。
+- 2026-12-15 23:45 CST｜已创建 `/Users/qiqi/my_code/ai-live-host/host_brain.py`：实现 T 恤/毛衣/衬衫识别、序号识别、价格/尺码/颜色/材质/发货/库存意图识别和中文主播回复模板。
+- 2026-12-15 23:46 CST｜已创建 `/Users/qiqi/my_code/ai-live-host/obs_ws.py`：用 Python 标准库实现 WebSocket 握手、帧收发、OBS WebSocket v5 密码认证、请求/响应匹配及连接异常处理，不依赖第三方包。
+- 2026-12-15 23:47 CST｜读取本文件，了解既有进度与已创建的 `host_brain.py`、`obs_ws.py`。
+- 2026-12-15 23:48 CST｜确认 OBS 运行状态：OBS 进程监听 `*:4455`（WebSocket 已启用，`auth_required=true`）；密码来自 OBS 配置，仅用于运行时连接，不写入记录或代码。
+- 2026-12-15 23:49 CST｜解析 `未命名.json` 场景：当前场景 `场景`，来源 `媒体`→`T恤.mp4`、`媒体 2`→`毛衣.mp4`、`媒体 3`→`衬衫.mp4`；三个来源同场景，需按商品互斥显示。
+- 2026-12-15 23:50 CST｜沙箱内直连 4455 被拦截（`Operation not permitted`），符合“本机端口需在沙箱外连接”的已知限制；先在沙箱内完成代码与测试。
+- 2026-12-15 23:51 CST｜已创建 `/Users/qiqi/my_code/ai-live-host/obs_controller.py`：媒体源映射识别、按商品互斥显示并重启播放、自动探测文字来源类型并创建/更新 `主播回复` 字幕。
+- 2026-12-15 23:51 CST｜已创建 `/Users/qiqi/my_code/ai-live-host/live_host.py`：编排入口（留言→话术→切视频→写字幕），支持单条/文件/tail/stdin 与 `--dry-run`。
+- 2026-12-15 23:51 CST｜已创建 `tests/__init__.py`、`tests/test_host_brain.py`、`tests/test_obs_controller.py` 与 `README.md`。
+- 2026-12-15 23:52 CST｜运行 `python3 -m unittest discover -s tests`：首轮 16 项中 1 项失败（“穿什么码”未命中尺码意图）；在 `host_brain.py` 尺码关键词补入“什么码/选码/码”后复测 16 项全部通过。
+- 2026-12-15 23:52 CST｜按用户要求恢复逐步记录：此后每一步操作都会追加到本文件。
+- 2026-12-15 23:54 CST｜尝试沙箱外提权连接 OBS：请求被 granular 策略拒绝（sandbox_approval=false），无法在当前会话直连 127.0.0.1:4455。
+- 2026-12-15 23:54 CST｜用 `python3 live_host.py --dry-run` 跑通决策链：毛衣→price、毛衣→stock、衬衫→material 话术均正确；真实连接 OBS 需在沙箱外执行。
+- 2026-12-15 23:58 CST｜用户要求"放开沙箱"。确认 Codex 0.177.4 支持 `sandbox_mode`/`approval_policy`/`[sandbox_workspace_write] network_access` 配置键与 `-s/--sandbox`、`-a/--ask-for-approval` 启动参数。
+- 2026-12-15 23:58 CST｜尝试改写 `~/.codex/config.toml` 失败：该目录在当前沙箱为只读（Operation not permitted），且运行中的会话沙箱无法热更新；只能在沙箱外/重启时放开。
